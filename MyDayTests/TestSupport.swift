@@ -21,7 +21,7 @@ enum TestClock {
     }
 
     static func task(_ title: String, _ duration: Int, planned: Date? = nil, priority: TaskPriority = .normal,
-                     deadline: Date? = nil, fixed: Bool = false, window: DayWindow = .any,
+                     deadline: Date? = nil, fixed: Bool = false, window: DayWindow = .anytime,
                      dependsOn: [UUID] = [], done: Bool = false, created: Int = 0) -> EngineTask {
         EngineTask(id: UUID(), title: title, duration: duration, priority: priority, deadline: deadline,
                    isFixed: fixed, plannedStart: planned, window: window, dependsOn: dependsOn, isDone: done,

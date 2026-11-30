@@ -22,11 +22,11 @@ enum TaskPriority: Int, Codable, CaseIterable, Sendable, Comparable {
 
 /// Moment préféré de la journée pour une tâche.
 enum DayWindow: String, Codable, CaseIterable, Sendable {
-    case any, morning, afternoon, evening, workHours, afterWork
+    case anytime, morning, afternoon, evening, workHours, afterWork
 
     var label: String {
         switch self {
-        case .any: "N'importe quand"
+        case .anytime: "N'importe quand"
         case .morning: "Le matin"
         case .afternoon: "L'après-midi"
         case .evening: "Le soir"
@@ -38,7 +38,7 @@ enum DayWindow: String, Codable, CaseIterable, Sendable {
     /// Bornes de la fenêtre, en minutes depuis minuit.
     func range(_ p: DayPreferences) -> (start: Int, end: Int) {
         switch self {
-        case .any: (p.dayStart, p.dayEnd)
+        case .anytime: (p.dayStart, p.dayEnd)
         case .morning: (p.dayStart, 12 * 60)
         case .afternoon: (12 * 60, 18 * 60)
         case .evening: (18 * 60, p.dayEnd)
@@ -82,7 +82,7 @@ struct EngineTask: Sendable, Identifiable, Equatable {
     var isFixed: Bool = false
     /// Heure acceptée par l'utilisateur (ou heure fixe).
     var plannedStart: Date?
-    var window: DayWindow = .any
+    var window: DayWindow = .anytime
     var dependsOn: [UUID] = []
     var isDone: Bool = false
     var startedAt: Date?

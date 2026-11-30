@@ -102,14 +102,33 @@ Barre d'onglets native (Liquid Glass) : **Aujourd'hui · Planning · Tâches · 
 (saisie rapide) toujours accessible. Le bilan du soir s'ouvre depuis une notification ou l'onglet Mon temps.
 Les propositions de réajustement s'ouvrent en feuille (sheet) par-dessus l'écran en cours.
 
-Maquettes : artifact « MyDay · maquettes » (5 écrans).
+Maquettes validées : artifact « MyDay · maquettes », page « Version 2 (sombre) » (5 écrans).
 
 ## 6. Feuille de route
 
 | Phase | Contenu | État |
 | --- | --- | --- |
-| 1. Fondations | Dépôt, projet XcodeGen + Xcode Cloud, architecture, maquettes, design system, navigation | en cours |
-| 2. MVP | Modèles SwiftData, Aujourd'hui, tâches, frise, moteur de base + tests | à faire |
-| 3. Adaptation | Optimisation, conflits, propositions, validation, saisie rapide | à faire |
-| 4. iOS natif | Notifications, calendrier, widgets, Siri / Raccourcis, haptique, partage | à faire |
-| 5. Qualité | Tests UI, accessibilité, performances, cas limites, finitions | à faire |
+| 1. Fondations | Dépôt, projet XcodeGen + Xcode Cloud, architecture, maquettes, design system, navigation | fait |
+| 2. MVP | Modèles SwiftData, Aujourd'hui, tâches, frise, moteur de base + tests | fait (à compiler sur Xcode Cloud) |
+| 3. Adaptation | Propositions expliquées, validation, réorganisation, saisie rapide en français | fait (à compiler) |
+| 4. iOS natif | Notifications, calendrier Apple, widgets, Siri / Raccourcis, Face ID, partage, photo jointe, dictée dédiée | à faire |
+| 5. Qualité | Tests UI, accessibilité, performances, cas limites, finitions, mode clair à valider | à faire |
+
+## 7. Ce qui est en place (30 nov. 2026)
+
+- **Design system** (`DesignSystem/`) : couleurs claires et sombres (`DS.Palette`), espacements, rayons, règles
+  d'animation, typographie serif italique (New York) pour les titres et Dynamic Type partout ; composants
+  `ScreenBackground`, `ScreenTitle`, `CapsuleIcon` (pastille en verre teinté), `CheckBox`, `GoldButtonStyle`,
+  `PillButtonStyle`, `FloatingAddButton`, `dsCard`, `ValueChip`. Liquid Glass d'iOS 26 : barre d'onglets (native)
+  et carte « Et maintenant ? » (`glassEffect`).
+- **Moteur** (`SchedulingEngine/`) : `Scheduler` (placement), `Adjuster` (propositions avec raisons, jamais de
+  déplacement silencieux), `RuleRecommender` (« Et maintenant ? », protocole `Recommender` pour une IA future),
+  `CaptureParser` (phrases en français). Tests : `MyDayTests/`.
+- **Données** (`Models/`, `Persistence/PlannerStore.swift`) : `PlanTask`, `PlanEvent` (SwiftData, compatibles
+  CloudKit), réglages dans `UserDefaults`.
+- **Écrans** : Aujourd'hui, Planning (semaine, réorganiser, rendez-vous), Tâches, Mon temps, et les feuilles
+  Saisie rapide, Journée ajustée, Bilan du soir, Modifier une tâche / un rendez-vous, Réglages.
+- **Offre Premium** : `Core/Entitlements.swift` (tout ouvert pour l'instant, StoreKit 2 plus tard).
+
+Règle d'adaptation : une nouvelle tâche est placée sans demander (rien n'est déplacé) ; tout déplacement ou report
+d'une tâche déjà prévue passe par la feuille « Journée ajustée », où l'utilisateur accepte ou refuse.

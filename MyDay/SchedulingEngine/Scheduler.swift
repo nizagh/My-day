@@ -119,7 +119,7 @@ enum Scheduler {
             }
 
             if earliest >= windowEnd {
-                let reason: UnplacedReason = task.window == .any ? .noRoom : .windowPassed
+                let reason: UnplacedReason = task.window == .anytime ? .noRoom : .windowPassed
                 unplaced.append(UnplacedTask(taskID: task.id, title: task.title, duration: task.duration, reason: reason))
                 unplacedIDs.insert(task.id)
                 continue
