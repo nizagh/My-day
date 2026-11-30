@@ -1,0 +1,66 @@
+name: Projet Xcode et compilation (iOS)
+
+# À la demande (onglet Actions › Run workflow) :
+# 1. fabrique MyDay.xcodeproj et le met à télécharger (MyDay-Xcode.zip), pour brancher Xcode Cloud depuis un Mac ;
+# 2. compile l'app et lance les tests, et affiche les erreurs éventuelles.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Choisir le Xcode le plus récent
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "Xcode choisi : $XC"
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+
+      - name: Installer XcodeGen
+        run: brew install xcodegen
+
+      - name: Générer MyDay.xcodeproj
+        run: xcodegen generate
+
+      - name: Préparer le dossier à ouvrir dans Xcode
+        run: |
+          mkdir -p dist/MyDay-Xcode
+          rsync -a --exclude dist --exclude .github ./ dist/MyDay-Xcode/
+
+      - name: Mettre le projet à télécharger
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyDay-Xcode
+          path: dist/MyDay-Xcode
+          include-hidden-files: true
+
+      - name: Choisir un simulateur iPhone
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)["devices"]
+          c=[(rt,x) for rt,l in d.items() if "iOS" in rt for x in l if x["name"].startswith("iPhone")]
+          c.sort(key=lambda p:p[0])
+          print(c[-1][1]["udid"] if c else "")')
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Compiler et lancer les tests
+        run: |
+          set +e
+          xcodebuild test -project MyDay.xcodeproj -scheme MyDay \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO > build.log 2>&1
+          STATUS=$?
+          grep -E "error:|Test run|✘|failed after|\*\* (BUILD|TEST)" build.log | head -200
+          grep -E "^.*error: " build.log | sort -u | head -40 | while IFS= read -r l; do echo "::error title=Compilation::${l: -400}"; done
+          grep -E "✘|failed after" build.log | head -30 | while IFS= read -r l; do echo "::error title=Test::${l: -400}"; done
+          exit $STATUS
