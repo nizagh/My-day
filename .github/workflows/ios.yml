@@ -1,9 +1,13 @@
-name: Projet Xcode et compilation (iOS)
+name: Compiler, tester et envoyer sur TestFlight
 
-# À la demande (onglet Actions › Run workflow) :
-# 1. fabrique MyDay.xcodeproj et le met à télécharger (MyDay-Xcode.zip), pour brancher Xcode Cloud depuis un Mac ;
-# 2. compile l'app et lance les tests, et affiche les erreurs éventuelles.
+# À chaque envoi sur main (et à la demande : onglet Actions › Run workflow) :
+# 1. compile l'app et lance les tests sur un simulateur (les erreurs s'affichent dans le résumé) ;
+# 2. si la clé App Store Connect est rangée dans les secrets du dépôt (ASC_ISSUER_ID, ASC_KEY_ID, ASC_KEY_P8),
+#    signe l'app et l'envoie sur TestFlight. Aucun Mac nécessaire.
 on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**.md']
   workflow_dispatch:
 
 concurrency:
@@ -13,7 +17,9 @@ concurrency:
 jobs:
   build:
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60
+    env:
+      HAS_KEY: ${{ secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' && secrets.ASC_KEY_P8 != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,23 +32,15 @@ jobs:
           sudo xcode-select -s "$XC"
           xcodebuild -version
 
-      - name: Installer XcodeGen
-        run: brew install xcodegen
-
-      - name: Générer MyDay.xcodeproj
-        run: xcodegen generate
-
-      - name: Préparer le dossier à ouvrir dans Xcode
+      - name: Numéro de build (croissant, exigé par TestFlight)
         run: |
-          mkdir -p dist/MyDay-Xcode
-          rsync -a --exclude dist --exclude .github ./ dist/MyDay-Xcode/
+          sed -i '' "s/CURRENT_PROJECT_VERSION: \"1\"/CURRENT_PROJECT_VERSION: \"${{ github.run_number }}\"/" project.yml
+          grep CURRENT_PROJECT_VERSION project.yml
 
-      - name: Mettre le projet à télécharger
-        uses: actions/upload-artifact@v4
-        with:
-          name: MyDay-Xcode
-          path: dist/MyDay-Xcode
-          include-hidden-files: true
+      - name: Générer MyDay.xcodeproj (XcodeGen)
+        run: |
+          brew install xcodegen
+          xcodegen generate
 
       - name: Choisir un simulateur iPhone
         id: sim
@@ -66,3 +64,44 @@ jobs:
           grep -E "^.*error: " build.log | sort -u | head -40 | while IFS= read -r l; do echo "::error title=Compilation::${l: -400}"; done
           grep -E "✘|failed after" build.log | head -30 | while IFS= read -r l; do echo "::error title=Test::${l: -400}"; done
           exit $STATUS
+
+      - name: Pas de clé App Store Connect
+        if: env.HAS_KEY != 'true'
+        run: |
+          echo "::notice title=TestFlight::Clé App Store Connect absente des secrets du dépôt : l'app est compilée et testée, mais pas envoyée."
+
+      - name: Signer et envoyer sur TestFlight
+        if: env.HAS_KEY == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -e
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY"
+                -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+
+          xcodebuild archive -project MyDay.xcodeproj -scheme MyDay -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/MyDay.xcarchive" \
+            "${AUTH[@]}" > archive.log 2>&1 || { grep -E "error:" archive.log | sort -u | head -30 | while IFS= read -r l; do echo "::error title=Archive::${l: -400}"; done; tail -40 archive.log; exit 1; }
+
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>N2WP62R44R</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/MyDay.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            "${AUTH[@]}" > export.log 2>&1 || { grep -E "error" export.log | sort -u | head -30 | while IFS= read -r l; do echo "::error title=Envoi::${l: -400}"; done; tail -40 export.log; exit 1; }
+
+          rm -f "$KEY"
+          echo "::notice title=TestFlight::Build ${{ github.run_number }} envoyé. Il apparaît dans TestFlight après le traitement par Apple (10 à 30 min)."
