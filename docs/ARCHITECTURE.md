@@ -23,8 +23,8 @@ Principes :
 | Langage, interface | Swift 6 (concurrence stricte), SwiftUI | Demandé ; natif. |
 | iOS minimum | **iOS 26** | Liquid Glass natif (`glassEffect`, barre d'onglets), dernières API SwiftData, App Intents et WidgetKit. Tous les iPhone qui reçoivent iOS 26 (iPhone 11 et plus récents) sont couverts. |
 | Données locales | SwiftData | Natif, prévu pour une synchro iCloud (CloudKit) plus tard. |
-| Projet Xcode | XcodeGen (`project.yml`) | Pas de Mac : le projet est généré par Xcode Cloud, comme Cockpit. |
-| Compilation, TestFlight | Xcode Cloud | Compile à chaque envoi sur `main`. |
+| Projet Xcode | XcodeGen (`project.yml`) | Pas de Mac : le projet est généré à chaque compilation. |
+| Compilation, TestFlight | GitHub Actions (`.github/workflows/ios.yml`) | Pas de Mac : compile, teste, signe (clé App Store Connect) et envoie sur TestFlight à chaque envoi sur `main`. |
 | Tests | Swift Testing | Natif, tests du moteur de planification. |
 | Dépendances externes | **Aucune** | Tout est fait avec les frameworks d'Apple. |
 
@@ -109,8 +109,8 @@ Maquettes validées : artifact « MyDay · maquettes », page « Version 2 (somb
 | Phase | Contenu | État |
 | --- | --- | --- |
 | 1. Fondations | Dépôt, projet XcodeGen + Xcode Cloud, architecture, maquettes, design system, navigation | fait |
-| 2. MVP | Modèles SwiftData, Aujourd'hui, tâches, frise, moteur de base + tests | fait (à compiler sur Xcode Cloud) |
-| 3. Adaptation | Propositions expliquées, validation, réorganisation, saisie rapide en français | fait (à compiler) |
+| 2. MVP | Modèles SwiftData, Aujourd'hui, tâches, frise, moteur de base + tests | fait (compilé, tests OK, build 6 sur TestFlight) |
+| 3. Adaptation | Propositions expliquées, validation, réorganisation, saisie rapide en français | fait |
 | 4. iOS natif | Notifications, calendrier Apple, widgets, Siri / Raccourcis, Face ID, partage, photo jointe, dictée dédiée | à faire |
 | 5. Qualité | Tests UI, accessibilité, performances, cas limites, finitions, mode clair à valider | à faire |
 

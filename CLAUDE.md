@@ -4,9 +4,12 @@ MyDay est une app iPhone native (SwiftUI, iOS 26+) de planification adaptative, 
 **Toujours répondre en français**, simplement : Nizar n'est pas développeur.
 
 - Produit, architecture et feuille de route : `docs/ARCHITECTURE.md` (à tenir à jour à chaque phase).
-- Pas de Mac ni de compilateur Swift dans la session : relire le code avec soin. Xcode Cloud compile à chaque envoi
-  sur `main` (`ci_scripts/ci_post_clone.sh` génère le projet depuis `project.yml`) ; si ça échoue, Nizar envoie une
-  capture de l'erreur.
+- Pas de Mac (ni chez Nizar, ni dans la session). **GitHub Actions** (`.github/workflows/ios.yml`, Mac `macos-15`,
+  dépôt public donc gratuit) compile à chaque envoi sur `main`, lance les tests, puis signe et envoie sur TestFlight
+  avec la clé App Store Connect rangée dans les secrets du dépôt (`ASC_ISSUER_ID`, `ASC_KEY_ID`, `ASC_KEY_P8`).
+  Lire le résultat soi-même : `gh api repos/nizagh/my-day/actions/runs` puis les annotations du job
+  (`check-runs/{job}/annotations`). Le projet Xcode est généré par XcodeGen depuis `project.yml`.
+- Dépôt **public** : ne jamais y mettre de secret ni de donnée personnelle.
 - Aucune dépendance externe. Le moteur de planification (`MyDay/SchedulingEngine`) n'importe ni SwiftUI ni SwiftData
   et a ses tests dans `MyDayTests`.
 - Jamais de fausse fonctionnalité, de bouton sans action ni de chiffres inventés. Ne pas parler d'IA pour des règles.
