@@ -1,0 +1,115 @@
+# MyDay — produit, architecture et feuille de route
+
+> « Ta journée, adaptée intelligemment à ta vie. »
+
+## 1. Le produit en une phrase
+
+MyDay n'est ni une liste de tâches ni un calendrier. C'est un **planificateur qui s'adapte** : il place les tâches
+dans les créneaux libres, entre les rendez-vous fixes, et quand la journée dérape (retard, urgence, annulation),
+il **propose** un nouveau planning et **explique pourquoi**. L'utilisateur valide toujours les changements importants.
+
+Principes :
+
+- **Réduire la charge mentale** : une seule recommandation claire (« Et maintenant ? ») plutôt que des listes.
+- **Ne jamais déplacer en silence** un rendez-vous fixe ou un engagement important.
+- **Toujours expliquer** une proposition (« Pourquoi ces choix »).
+- **Honnêteté** : le moteur est fait de règles ; on ne parle pas d'IA tant qu'il n'y en a pas.
+- **Utile sans aucune autorisation** (calendrier, localisation et notifications sont facultatifs).
+
+## 2. Choix techniques
+
+| Sujet | Choix | Pourquoi |
+| --- | --- | --- |
+| Langage, interface | Swift 6 (concurrence stricte), SwiftUI | Demandé ; natif. |
+| iOS minimum | **iOS 26** | Liquid Glass natif (`glassEffect`, barre d'onglets), dernières API SwiftData, App Intents et WidgetKit. Tous les iPhone qui reçoivent iOS 26 (iPhone 11 et plus récents) sont couverts. |
+| Données locales | SwiftData | Natif, prévu pour une synchro iCloud (CloudKit) plus tard. |
+| Projet Xcode | XcodeGen (`project.yml`) | Pas de Mac : le projet est généré par Xcode Cloud, comme Cockpit. |
+| Compilation, TestFlight | Xcode Cloud | Compile à chaque envoi sur `main`. |
+| Tests | Swift Testing | Natif, tests du moteur de planification. |
+| Dépendances externes | **Aucune** | Tout est fait avec les frameworks d'Apple. |
+
+## 3. Architecture
+
+MVVM, injection de dépendances par l'environnement SwiftUI, et un **moteur de planification indépendant de
+l'interface** (pur Swift, sans SwiftUI ni SwiftData, entièrement testable).
+
+```
+MyDay/
+  App/                 Point d'entrée, navigation, conteneur de dépendances
+  Core/                Outils communs (dates, heures de travail, haptique, Face ID)
+  DesignSystem/        Couleurs, typographie, espacements, composants, règles d'animation
+  Models/              Modèles SwiftData (Task, Event, Preferences, Profile…)
+  Persistence/         Conteneur SwiftData, dépôts (repositories), migrations
+  SchedulingEngine/    Moteur pur : créneaux libres, placement, conflits, réajustement, explications
+  Features/
+    Today/             Accueil + « Et maintenant ? »
+    Tasks/             Liste, création, édition
+    Calendar/          Planning du jour / de la semaine (frise)
+    QuickCapture/      Saisie rapide, langage naturel, dictée
+    Statistics/        Mon temps + bilan du soir
+    Settings/          Heures de travail, préférences, autorisations
+  Notifications/       Notifications locales
+  Integrations/        EventKit (calendrier), App Intents (Siri), partage
+MyDayWidgets/          (phase 4) Widgets écran d'accueil et écran verrouillé
+MyDayTests/            Tests du moteur et des règles
+```
+
+### Le moteur de planification
+
+Entrées (valeurs simples, sans dépendance à l'interface) :
+
+- tâches : durée estimée, priorité, échéance, fixe / flexible, dépendances, fenêtre préférée (« après le travail ») ;
+- événements fixes (calendrier Apple ou saisis dans MyDay), avec marge de trajet si connue ;
+- préférences : heures de travail, pauses, jours travaillés, heure actuelle.
+
+Sorties :
+
+- `Schedule` : liste de blocs placés, tâches non placées (et pourquoi) ;
+- `Conflict` : chevauchements, surcharge d'une période ;
+- `Proposal` : différences avec le planning actuel (`moved`, `shortened`, `postponed`) + **raisons lisibles**.
+
+Règles (dans l'ordre) : 1. les événements fixes ne bougent jamais ; 2. échéance la plus proche d'abord ;
+3. priorité ; 4. respecter les dépendances ; 5. tenir dans les heures de travail et les fenêtres préférées ;
+6. garder les marges de trajet ; 7. en cas de manque de place, reporter d'abord les tâches sans échéance et de
+faible priorité.
+
+Une interface `Recommender` (protocole) permettra de brancher plus tard un service d'IA **facultatif**, sans
+réécrire le moteur.
+
+### Offre gratuite / Premium
+
+Un `Entitlements` (protocole) dit ce qui est débloqué. Phase 1 à 3 : tout est gratuit, sans paiement. StoreKit 2
+sera branché plus tard derrière ce même protocole.
+
+## 4. Périmètre de la première version (MVP)
+
+1. **Aujourd'hui** : salutation et date, avancement, prochain rendez-vous, « Et maintenant ? » avec sa raison,
+   3 priorités, temps libre, échéances proches.
+2. **Tâches** : créer, modifier, terminer, supprimer ; durée, priorité, échéance, fixe / flexible, répétition.
+3. **Planning du jour** : frise avec rendez-vous, tâches placées, temps libre, ligne de l'heure, périodes surchargées.
+4. **Moteur** : placement automatique, conflits, bouton « Réorganiser ».
+5. **Journée ajustée** : proposition avant / après, raisons, Appliquer / Modifier / Garder l'ancien.
+6. **Saisie rapide** : phrase en français (« acheter du lait demain après le travail »), interprétation affichée et
+   corrigeable avant l'enregistrement, dictée.
+7. **Bilan du soir** : fait / pas fait, replanifier en un geste, aperçu de demain.
+8. **Réglages** : heures de travail, jours travaillés, autorisations.
+
+Ensuite : calendrier Apple, notifications, widgets, Siri, Face ID, partage, photos jointes, profils, iCloud.
+
+## 5. Navigation
+
+Barre d'onglets native (Liquid Glass) : **Aujourd'hui · Planning · Tâches · Mon temps**, et un bouton **+**
+(saisie rapide) toujours accessible. Le bilan du soir s'ouvre depuis une notification ou l'onglet Mon temps.
+Les propositions de réajustement s'ouvrent en feuille (sheet) par-dessus l'écran en cours.
+
+Maquettes : artifact « MyDay · maquettes » (5 écrans).
+
+## 6. Feuille de route
+
+| Phase | Contenu | État |
+| --- | --- | --- |
+| 1. Fondations | Dépôt, projet XcodeGen + Xcode Cloud, architecture, maquettes, design system, navigation | en cours |
+| 2. MVP | Modèles SwiftData, Aujourd'hui, tâches, frise, moteur de base + tests | à faire |
+| 3. Adaptation | Optimisation, conflits, propositions, validation, saisie rapide | à faire |
+| 4. iOS natif | Notifications, calendrier, widgets, Siri / Raccourcis, haptique, partage | à faire |
+| 5. Qualité | Tests UI, accessibilité, performances, cas limites, finitions | à faire |

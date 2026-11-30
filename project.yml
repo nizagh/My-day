@@ -1,0 +1,69 @@
+# MyDay — description du projet Xcode (XcodeGen).
+# MyDay.xcodeproj n'est pas stocké sur GitHub : Xcode Cloud le génère à partir de ce fichier (ci_scripts/ci_post_clone.sh).
+name: MyDay
+options:
+  bundleIdPrefix: fr.nizar
+  deploymentTarget:
+    iOS: "26.0"
+  developmentLanguage: fr
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: N2WP62R44R
+    TARGETED_DEVICE_FAMILY: "1"   # iPhone
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_STRICT_CONCURRENCY: complete
+
+targets:
+  MyDay:
+    type: application
+    platform: iOS
+    sources:
+      - path: MyDay
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.nizar.myday
+        PRODUCT_NAME: MyDay
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: MyDay
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
+  MyDayTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: MyDayTests
+    dependencies:
+      - target: MyDay
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.nizar.myday.tests
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: $(TEST_HOST)
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/MyDay.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MyDay
+
+schemes:
+  MyDay:
+    build:
+      targets:
+        MyDay: all
+        MyDayTests: [test]
+    test:
+      targets:
+        - MyDayTests
+    run:
+      config: Debug
+    archive:
+      config: Release
