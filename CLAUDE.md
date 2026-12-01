@@ -14,4 +14,6 @@ MyDay est une app iPhone native (SwiftUI, iOS 26+) de planification adaptative, 
   et a ses tests dans `MyDayTests`.
 - Jamais de fausse fonctionnalité, de bouton sans action ni de chiffres inventés. Ne pas parler d'IA pour des règles.
 - Avant un changement de design : maquette d'abord. Ne changer que ce qui est demandé.
+- **Garder l'accent doré** (`DS.Palette.gold` : boutons principaux, bouton +, sélection, cases cochées). Ne jamais
+  changer une couleur ou un thème validé sans le demander à Nizar d'abord.
 - Messages de commit en français.
