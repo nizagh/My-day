@@ -66,6 +66,11 @@ final class AppRouter {
     var planningDay: Date = Calendar.current.startOfDay(for: .now)
     /// Fiches client ouvertes dans l'onglet Clients.
     var clientPath: [UUID] = []
+    /// Panneau latéral des réglages (sort du bord gauche).
+    var isDrawerOpen = false
+
+    func openDrawer() { isDrawerOpen = true }
+    func closeDrawer() { isDrawerOpen = false }
 
     /// Ouvre une autre feuille après la fermeture de celle en cours.
     func present(_ next: AppSheet) {

@@ -104,7 +104,7 @@ struct BalanceView: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Le point du jour")
             Button {
-                router.present(.settings)
+                router.openDrawer()
             } label: {
                 Group {
                     if let initial = store.firstName.first {

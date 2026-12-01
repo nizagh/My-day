@@ -153,3 +153,14 @@ d'une tâche déjà prévue passe par la feuille « Journée ajustée », où l'
   exceptions, modifications, annulations, fuseaux Windows) ; rendez-vous en lecture seule (`source = "ics"`).
 - **Face ID** (`Core/AppLock.swift`) : Face ID puis code, ou Face ID seul ; délai de reverrouillage ; masquage dans
   le sélecteur d'apps.
+
+## 9. Navigation par glissement (1er déc. 2026, demande de Nizar)
+
+- Les 5 pages sont dans un défilement horizontal paginé (`RootView.pager`) : un glissement à gauche ou à droite change
+  de page, la page suit le doigt. Barre d'onglets en verre personnalisée (`GlassTabBar`, `glassEffect`).
+- Réglages dans un panneau latéral (`RootView`, `router.isDrawerOpen`) : il sort en tirant depuis le bord gauche
+  (bande de 22 pt), se ferme par un toucher ou un glissement vers la gauche en dehors (ou sur le panneau).
+  Aussi ouvert par le rond doré de l'accueil.
+- Dans une fiche client, le défilement des pages et le bord gauche sont désactivés (le glissement sert au retour).
+- Les glissements sur les lignes de la liste Tâches (supprimer, demain) sont remplacés par l'appui long
+  (même actions), pour ne pas entrer en conflit avec le glissement entre les pages.

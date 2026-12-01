@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Réglages : prénom, journée type, travail, calendrier Outlook (lien ICS), verrouillage.
 struct SettingsView: View {
+    /// Dans le panneau latéral : bouton de fermeture au lieu de « OK ».
+    var onClose: (() -> Void)?
     @Environment(PlannerStore.self) private var store
     @Environment(CalendarFeed.self) private var feed
     @Environment(AppLock.self) private var lock
@@ -86,7 +88,14 @@ struct SettingsView: View {
             .navigationTitle("Réglages")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("OK") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    if let onClose {
+                        Button { onClose() } label: { Image(systemName: "xmark") }
+                            .accessibilityLabel("Fermer les réglages")
+                    } else {
+                        Button("OK") { dismiss() }
+                    }
+                }
             }
             .confirmationDialog("Retirer le calendrier Outlook ?", isPresented: $confirmRemove, titleVisibility: .visible) {
                 Button("Retirer", role: .destructive) {

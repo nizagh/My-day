@@ -49,19 +49,6 @@ struct TasksView: View {
                                         }
                                         Button("Supprimer", systemImage: "trash", role: .destructive) { store.delete(task) }
                                     }
-                                    .swipeActions(edge: .trailing) {
-                                        Button(role: .destructive) { store.delete(task) } label: {
-                                            Label("Supprimer", systemImage: "trash")
-                                        }
-                                    }
-                                    .swipeActions(edge: .leading) {
-                                        if !task.isDone {
-                                            Button { store.move(task, to: tomorrow) } label: {
-                                                Label("Demain", systemImage: "arrow.turn.up.right")
-                                            }
-                                            .tint(DS.Palette.slate)
-                                        }
-                                    }
                             }
                         } header: {
                             Text(group.title).font(.system(.footnote, weight: .semibold))
