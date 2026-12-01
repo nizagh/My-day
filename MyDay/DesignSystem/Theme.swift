@@ -50,8 +50,13 @@ enum DS {
         static let negative = Color(light: 0xD2473A, dark: 0xFF8A7A)
         static let warning = negative
         static let overload = negative
-        /// Texte mis en avant (jour courant, nouvelle heure).
-        static let accentText = positive
+        /// Accent doré de l'app (boutons principaux, +, sélection).
+        static let gold = Color(hex: 0xD49A45)
+        static let goldLight = Color(hex: 0xF7DDA0)
+        static let goldDeep = Color(hex: 0x8A5628)
+        static let onGold = Color(hex: 0x1A1209)
+        /// Texte mis en avant (jour courant, nouvelle heure) : or lisible sur les deux fonds.
+        static let accentText = Color(light: 0x9A6224, dark: 0xE9C27A)
 
         // Couleurs des clients et des catégories (lisibles en clair et en sombre).
         static let lilac = Color(hex: 0xA99AE0)

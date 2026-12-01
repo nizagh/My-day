@@ -21,7 +21,7 @@ struct BriefView: View {
                         Text(isEvening ? "Édition du soir" : "Édition du matin")
                             .font(.system(.caption, weight: .semibold))
                             .tracking(0.8)
-                            .foregroundStyle(DS.Palette.positive)
+                            .foregroundStyle(DS.Palette.accentText)
                         Text("Le point du jour").font(.dsDisplay)
                         Text(Fmt.capitalized(Fmt.longDay(store.now)))
                             .font(.dsCallout).foregroundStyle(DS.Palette.textSecondary)

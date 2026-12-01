@@ -182,7 +182,7 @@ private struct ChangeRow: View {
             }
         }
         .padding(DS.Space.l)
-        .background(isPostponed && !isRefused ? DS.Palette.positive.opacity(0.05) : .clear)
+        .background(isPostponed && !isRefused ? DS.Palette.gold.opacity(0.06) : .clear)
     }
 
     private var isPostponed: Bool {

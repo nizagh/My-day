@@ -32,8 +32,8 @@ struct WeekStrip: View {
                             .frame(width: 34, height: 34)
                             .background {
                                 if isSelected {
-                                    Circle().fill(DS.Palette.positive.opacity(0.22))
-                                        .overlay(Circle().strokeBorder(DS.Palette.positive.opacity(0.55), lineWidth: 1))
+                                    Circle().fill(DS.Palette.gold.opacity(0.22))
+                                        .overlay(Circle().strokeBorder(DS.Palette.gold.opacity(0.55), lineWidth: 1))
                                 }
                             }
                         HStack(spacing: 2) {

@@ -200,7 +200,7 @@ struct ReportView: View {
                         Text("Trop chargé aujourd'hui").font(.dsHeadline).foregroundStyle(DS.Palette.text)
                         Text("\(Fmt.duration(budget.unplaced)) de tâches ne tiennent plus dans le temps libre.")
                             .font(.dsCallout).foregroundStyle(DS.Palette.textSecondary)
-                        Text("Voir la proposition").font(.system(.subheadline, weight: .semibold)).foregroundStyle(DS.Palette.positive)
+                        Text("Voir la proposition").font(.system(.subheadline, weight: .semibold)).foregroundStyle(DS.Palette.accentText)
                     }
                     Spacer()
                 }

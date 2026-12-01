@@ -113,9 +113,10 @@ struct BalanceView: View {
                         Image(systemName: "gearshape").font(.system(.subheadline, weight: .medium))
                     }
                 }
-                .foregroundStyle(DS.Palette.text)
+                .foregroundStyle(DS.Palette.onGold)
                 .frame(width: 36, height: 36)
-                .background(Circle().fill(DS.Palette.fill))
+                .background(Circle().fill(RadialGradient(colors: [DS.Palette.goldLight, DS.Palette.gold, DS.Palette.goldDeep],
+                                                         center: UnitPoint(x: 0.3, y: 0.25), startRadius: 0, endRadius: 32)))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Réglages")
@@ -357,7 +358,7 @@ private struct FocusRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            CheckBox(isOn: task.isDone, tint: client == nil ? DS.Palette.positive : color,
+            CheckBox(isOn: task.isDone, tint: client == nil ? DS.Palette.gold : color,
                      label: "Marquer « \(task.title) » comme faite") { store.toggleDone(task) }
                 .padding(.trailing, -8)
         }

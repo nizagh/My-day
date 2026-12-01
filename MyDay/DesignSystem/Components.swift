@@ -102,7 +102,7 @@ struct ClientAvatar: View {
 /// Case ronde à cocher, avec retour haptique.
 struct CheckBox: View {
     let isOn: Bool
-    var tint: Color = DS.Palette.positive
+    var tint: Color = DS.Palette.gold
     let label: String
     let action: () -> Void
 
@@ -131,7 +131,7 @@ struct CheckBox: View {
     }
 }
 
-/// Bouton principal : capsule pleine (ivoire sur sombre). `tint` pour une action positive (menthe).
+/// Bouton principal doré. `tint` pour une autre couleur pleine.
 struct PrimaryButtonStyle: ButtonStyle {
     var height: CGFloat = 52
     var tint: Color?
@@ -139,10 +139,19 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.dsHeadline)
-            .foregroundStyle(tint == nil ? DS.Palette.onInverse : Color(hex: 0x0A0B0B))
+            .foregroundStyle(tint == nil ? DS.Palette.onGold : Color(hex: 0x0A0B0B))
             .frame(maxWidth: .infinity, minHeight: height)
             .padding(.horizontal, DS.Space.l)
-            .background(Capsule().fill(tint ?? DS.Palette.inverse))
+            .background {
+                if let tint {
+                    Capsule().fill(tint)
+                } else {
+                    Capsule().fill(RadialGradient(colors: [DS.Palette.goldLight, DS.Palette.gold, DS.Palette.goldDeep],
+                                                  center: UnitPoint(x: 0.3, y: 0.2), startRadius: 0, endRadius: 220))
+                        .overlay(Capsule().strokeBorder(.white.opacity(0.3), lineWidth: 0.5))
+                        .shadow(color: DS.Palette.gold.opacity(0.3), radius: 12, y: 6)
+                }
+            }
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(DS.Motion.quick, value: configuration.isPressed)
     }
@@ -167,7 +176,7 @@ struct PillButtonStyle: ButtonStyle {
     }
 }
 
-/// Bouton rond flottant « + ».
+/// Bouton rond flottant « + » doré.
 struct FloatingAddButton: View {
     let action: () -> Void
 
@@ -175,10 +184,14 @@ struct FloatingAddButton: View {
         Button(action: action) {
             Image(systemName: "plus")
                 .font(.system(size: 24, weight: .medium))
-                .foregroundStyle(DS.Palette.onInverse)
-                .frame(width: 60, height: 60)
-                .background(Circle().fill(DS.Palette.inverse))
-                .shadow(color: .black.opacity(0.35), radius: 14, y: 6)
+                .foregroundStyle(.white)
+                .frame(width: 62, height: 62)
+                .background {
+                    Circle().fill(RadialGradient(colors: [DS.Palette.goldLight, DS.Palette.gold, DS.Palette.goldDeep],
+                                                 center: UnitPoint(x: 0.32, y: 0.26), startRadius: 0, endRadius: 46))
+                        .overlay(Circle().strokeBorder(.white.opacity(0.35), lineWidth: 0.5))
+                        .shadow(color: DS.Palette.gold.opacity(0.45), radius: 16, y: 8)
+                }
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Ajouter une tâche")

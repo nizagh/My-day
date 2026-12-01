@@ -147,7 +147,7 @@ private struct TaskRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            CheckBox(isOn: task.isDone, tint: store.color(of: store.client(for: task)) ?? DS.Palette.positive, label: "Marquer « \(task.title) » comme faite",
+            CheckBox(isOn: task.isDone, tint: store.color(of: store.client(for: task)) ?? DS.Palette.gold, label: "Marquer « \(task.title) » comme faite",
                      action: onToggle)
         }
     }

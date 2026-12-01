@@ -31,7 +31,7 @@ struct MyDayApp: App {
                 .environment(router)
                 .environment(feed)
                 .environment(lock)
-                .tint(DS.Palette.positive)
+                .tint(DS.Palette.gold)
         }
         .modelContainer(container)
     }
