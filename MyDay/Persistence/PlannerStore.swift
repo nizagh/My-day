@@ -16,6 +16,8 @@ final class PlannerStore {
     private(set) var tasks: [PlanTask] = []
     private(set) var events: [PlanEvent] = []
     private(set) var clients: [PlanClient] = []
+    /// Augmente à chaque modification des données (sert à rafraîchir les widgets).
+    private(set) var revision = 0
     /// Heure courante, avancée chaque minute par l'app.
     private(set) var now: Date = .now
     let calendar: Calendar
@@ -55,6 +57,7 @@ final class PlannerStore {
     // MARK: - Lecture
 
     func reload() {
+        revision += 1
         let taskFetch = FetchDescriptor<PlanTask>(predicate: #Predicate<PlanTask> { task in task.isDropped == false },
                                                   sortBy: [SortDescriptor(\.createdAt)])
         let eventFetch = FetchDescriptor<PlanEvent>(sortBy: [SortDescriptor(\.start)])

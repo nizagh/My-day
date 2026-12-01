@@ -164,3 +164,13 @@ d'une tâche déjà prévue passe par la feuille « Journée ajustée », où l'
 - Dans une fiche client, le défilement des pages et le bord gauche sont désactivés (le glissement sert au retour).
 - Les glissements sur les lignes de la liste Tâches (supprimer, demain) sont remplacés par l'appui long
   (même actions), pour ne pas entrer en conflit avec le glissement entre les pages.
+
+## 10. Widgets (1er déc. 2026, maquettes « Widgets » validées)
+
+- Cible `MyDayWidgets` (extension WidgetKit) + dossier `Shared/` compilé dans l'app et les widgets.
+- Groupe d'apps `group.fr.nizar.myday` : l'app y dépose un résumé (`WidgetSnapshot` : blocs du jour, créneaux libres,
+  minutes sans place, 3 priorités, relances) via `Integrations/WidgetPublisher.swift` à chaque changement de données ;
+  les widgets recalculent le solde toutes les 15 minutes jusqu'à la fin de la journée.
+- Widgets : Solde (petit), Mes 3 priorités (moyen, coche interactive `ToggleFocusIntent`), écran verrouillé
+  (au-dessus de l'heure, rond, rectangle). Une coche faite dans le widget est enregistrée par l'app à son ouverture
+  (`SharedStore.pendingToggles`).

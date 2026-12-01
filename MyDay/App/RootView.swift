@@ -106,8 +106,13 @@ struct RootView: View {
                 if reduceMotion { page = new } else { withAnimation(DS.Motion.spring) { page = new } }
             }
         }
+        .onChange(of: store.revision) { _, _ in
+            WidgetPublisher.publish(store: store)
+        }
         .task {
             page = router.tab
+            WidgetPublisher.applyPendingToggles(store: store)
+            WidgetPublisher.publish(store: store)
             if lock.isLocked { await lock.unlock() }
             await feed.syncIfNeeded(store: store)
             // L'heure avance : le solde, « Maintenant » et les retards suivent.
@@ -120,8 +125,11 @@ struct RootView: View {
             switch phase {
             case .background:
                 lock.didEnterBackground()
+                WidgetPublisher.publish(store: store)
             case .active:
                 store.tick()
+                WidgetPublisher.applyPendingToggles(store: store)
+                WidgetPublisher.publish(store: store)
                 lock.didBecomeActive()
                 Task {
                     if lock.isLocked { await lock.unlock() }
