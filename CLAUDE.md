@@ -8,10 +8,10 @@ MyDay est une app iPhone native (SwiftUI, iOS 26+) de planification adaptative, 
   dépôt public donc gratuit) compile et lance les tests à chaque envoi sur `main`. **L'envoi sur TestFlight se fait
   uniquement à la demande de Nizar** (Run workflow › case « testflight »), avec la clé App Store Connect rangée dans
   les secrets du dépôt (`ASC_ISSUER_ID`, `ASC_KEY_ID`, `ASC_KEY_P8`). Ne jamais lancer cet envoi sans son accord.
-- Audit App Store du 1er déc. 2026 : dossier `AUDIT_APP_STORE/` (sécurité, RGPD, code, Apple, politique de
-  confidentialité, checklist). Le tenir à jour si une donnée, un réseau ou une autorisation est ajouté.
   Lire le résultat soi-même : `gh api repos/nizagh/my-day/actions/runs` puis les annotations du job
   (`check-runs/{job}/annotations`). Le projet Xcode est généré par XcodeGen depuis `project.yml`.
+- Audit App Store du 1er déc. 2026 : dossier `AUDIT_APP_STORE/` (sécurité, RGPD, code, Apple, politique de
+  confidentialité, checklist). Le tenir à jour si une donnée, un réseau ou une autorisation est ajouté.
 - Dépôt **public** : ne jamais y mettre de secret ni de donnée personnelle.
 - Aucune dépendance externe. Le moteur de planification (`MyDay/SchedulingEngine`) n'importe ni SwiftUI ni SwiftData
   et a ses tests dans `MyDayTests`.
