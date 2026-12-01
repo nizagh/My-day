@@ -51,7 +51,7 @@ struct EveningReviewView: View {
                 .padding(.bottom, 100)
             }
             .scrollIndicators(.hidden)
-            .background(ScreenBackground(glow: DS.Palette.lilac, secondGlow: DS.Palette.amber))
+            .background(ScreenBackground())
             .safeAreaInset(edge: .bottom) {
                 Button("Valider et préparer demain") {
                     for task in remaining where store.calendar.startOfDay(for: task.day ?? today) <= today {
@@ -60,7 +60,7 @@ struct EveningReviewView: View {
                     store.placeNewTasks(on: tomorrow)
                     dismiss()
                 }
-                .buttonStyle(GoldButtonStyle(height: 54))
+                .buttonStyle(PrimaryButtonStyle(height: 54))
                 .padding(.horizontal, DS.Space.xl)
                 .padding(.vertical, DS.Space.m)
             }

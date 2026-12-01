@@ -15,6 +15,7 @@ struct EventEditorView: View {
     @State private var travel = 0
     @State private var category: TaskCategory = .meeting
     @State private var notes = ""
+    @State private var clientID: UUID?
     @State private var confirmDelete = false
     @State private var loaded = false
 
@@ -24,6 +25,8 @@ struct EventEditorView: View {
     private var durationOptions: [Int] {
         Self.durations.contains(duration) ? Self.durations : (Self.durations + [duration]).sorted()
     }
+
+    private var isImported: Bool { event?.isImported ?? false }
 
     var body: some View {
         NavigationStack {
@@ -42,9 +45,20 @@ struct EventEditorView: View {
                     Picker("Catégorie", selection: $category) {
                         ForEach(TaskCategory.allCases) { Label($0.label, systemImage: $0.symbol).tag($0) }
                     }
+                    if isImported {
+                        LabeledContent("Client", value: event.flatMap { store.client(for: $0)?.name } ?? "Aucun")
+                    } else {
+                        Picker("Client", selection: $clientID) {
+                            Text("Aucun").tag(UUID?.none)
+                            ForEach(store.clients) { client in Text(client.name).tag(UUID?.some(client.id)) }
+                        }
+                    }
                 } footer: {
-                    Text("Un rendez-vous ne bouge jamais. Le trajet est réservé avant, et les tâches s'organisent autour.")
+                    Text(isImported
+                         ? "Rendez-vous de ton calendrier Outlook : il se modifie dans Outlook. Il est rattaché au client dont le nom apparaît dans son titre."
+                         : "Un rendez-vous ne bouge jamais. Le trajet est réservé avant, et les tâches s'organisent autour.")
                 }
+                .disabled(isImported)
 
                 if let event {
                     Section {
@@ -63,12 +77,14 @@ struct EventEditorView: View {
                     }
                 }
 
-                Section("Notes") {
-                    TextField("Adresse, détails…", text: $notes, axis: .vertical)
-                        .lineLimit(2...6)
+                if !isImported {
+                    Section("Notes") {
+                        TextField("Adresse, détails…", text: $notes, axis: .vertical)
+                            .lineLimit(2...6)
+                    }
                 }
 
-                if event != nil {
+                if event != nil && !isImported {
                     Section {
                         Button("Supprimer le rendez-vous", role: .destructive) { confirmDelete = true }
                     }
@@ -83,8 +99,12 @@ struct EventEditorView: View {
                     Button("Annuler") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Enregistrer", action: save)
-                        .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    if isImported {
+                        Button("OK") { dismiss() }
+                    } else {
+                        Button("Enregistrer", action: save)
+                            .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
                 }
             }
             .confirmationDialog("Supprimer ce rendez-vous ?", isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -107,6 +127,7 @@ struct EventEditorView: View {
             duration = max(5, Int(event.end.timeIntervalSince(event.start) / 60))
             travel = event.travelMinutes
             category = event.category
+            clientID = event.clientID
             notes = event.notes
         } else {
             let cal = store.calendar
@@ -130,6 +151,7 @@ struct EventEditorView: View {
         target.travelMinutes = travel
         target.category = category
         target.notes = notes
+        target.clientID = clientID
         if event == nil { store.add(target) } else { store.update(target) }
         dismiss()
         showProposalIfNeeded(for: start)

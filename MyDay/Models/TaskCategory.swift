@@ -34,13 +34,13 @@ enum TaskCategory: String, Codable, CaseIterable, Identifiable, Sendable {
 
     var tint: Color {
         switch self {
-        case .work: DS.Palette.sage
-        case .focus: DS.Palette.slate
-        case .meeting: DS.Palette.copper
-        case .errand: DS.Palette.slate
+        case .work: DS.Palette.mint
+        case .focus: DS.Palette.teal
+        case .meeting: DS.Palette.peach
+        case .errand: DS.Palette.sky
         case .personal: DS.Palette.lilac
         case .health: DS.Palette.rose
-        case .meal: DS.Palette.amber
+        case .meal: DS.Palette.sand
         case .routine: DS.Palette.lilac
         }
     }

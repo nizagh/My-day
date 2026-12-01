@@ -37,6 +37,18 @@ struct TasksView: View {
                                         onToggle: { store.toggleDone(task) },
                                         onOpen: { router.present(.editTask(task.id)) })
                                     .listRowBackground(DS.Palette.card)
+                                    .contextMenu {
+                                        if !task.isDone {
+                                            if store.isFocus(task) {
+                                                Button("Retirer des priorités", systemImage: "star.slash") { store.removeFromFocus(task) }
+                                            } else {
+                                                Button("Priorité du jour", systemImage: "star") { store.addToFocus(task) }
+                                                    .disabled(store.focusTasks(on: store.today).count >= 3)
+                                            }
+                                            Button("Demain", systemImage: "arrow.turn.up.right") { store.move(task, to: tomorrow) }
+                                        }
+                                        Button("Supprimer", systemImage: "trash", role: .destructive) { store.delete(task) }
+                                    }
                                     .swipeActions(edge: .trailing) {
                                         Button(role: .destructive) { store.delete(task) } label: {
                                             Label("Supprimer", systemImage: "trash")
@@ -59,7 +71,7 @@ struct TasksView: View {
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
-            .background(ScreenBackground(glow: DS.Palette.lilac, secondGlow: DS.Palette.amber))
+            .background(ScreenBackground())
             .contentMargins(.bottom, 120, for: .scrollContent)
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -102,6 +114,7 @@ private struct TaskGroup: Identifiable {
 }
 
 private struct TaskRow: View {
+    @Environment(PlannerStore.self) private var store
     let task: PlanTask
     let now: Date
     let calendar: Calendar
@@ -112,8 +125,9 @@ private struct TaskRow: View {
         HStack(spacing: DS.Space.m) {
             Button(action: onOpen) {
                 HStack(spacing: DS.Space.m) {
-                    CapsuleIcon(symbol: task.category.symbol, tint: task.category.tint, width: 36, height: 36,
-                                dimmed: task.isDone)
+                    CapsuleIcon(symbol: task.category.symbol,
+                                tint: store.color(of: store.client(for: task)) ?? task.category.tint,
+                                width: 36, height: 36, dimmed: task.isDone)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(task.title)
                             .font(.dsBody)
@@ -133,13 +147,16 @@ private struct TaskRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            CheckBox(isOn: task.isDone, tint: task.category.tint, label: "Marquer « \(task.title) » comme faite",
+            CheckBox(isOn: task.isDone, tint: store.color(of: store.client(for: task)) ?? DS.Palette.positive, label: "Marquer « \(task.title) » comme faite",
                      action: onToggle)
         }
     }
 
     private var meta: String {
-        var parts = [Fmt.duration(task.durationMinutes)]
+        var parts: [String] = []
+        if store.isFocus(task), let rank = task.focusRank { parts.append("priorité \(rank)") }
+        if let client = store.client(for: task) { parts.append(client.name) }
+        parts.append(Fmt.duration(task.durationMinutes))
         if let start = task.plannedStart, !task.isDone {
             parts.append(task.isFixed ? "à \(Fmt.time(start)) (fixe)" : "à \(Fmt.time(start))")
         }

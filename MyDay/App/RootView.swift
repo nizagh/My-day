@@ -1,18 +1,20 @@
 import SwiftUI
 
-/// Navigation principale : barre d'onglets native (Liquid Glass sous iOS 26)
-/// et bouton « + » doré toujours accessible pour la saisie rapide.
+/// Navigation principale : barre d'onglets native (Liquid Glass sous iOS 26), bouton « + » toujours accessible,
+/// verrouillage Face ID par-dessus tout.
 struct RootView: View {
     @Environment(PlannerStore.self) private var store
     @Environment(AppRouter.self) private var router
+    @Environment(CalendarFeed.self) private var feed
+    @Environment(AppLock.self) private var lock
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         @Bindable var router = router
 
         TabView(selection: $router.tab) {
-            Tab(AppTab.today.title, systemImage: AppTab.today.symbol, value: AppTab.today) {
-                TodayView()
+            Tab(AppTab.balance.title, systemImage: AppTab.balance.symbol, value: AppTab.balance) {
+                BalanceView()
             }
             Tab(AppTab.planning.title, systemImage: AppTab.planning.symbol, value: AppTab.planning) {
                 PlanningView()
@@ -20,32 +22,60 @@ struct RootView: View {
             Tab(AppTab.tasks.title, systemImage: AppTab.tasks.symbol, value: AppTab.tasks) {
                 TasksView()
             }
-            Tab(AppTab.myTime.title, systemImage: AppTab.myTime.symbol, value: AppTab.myTime) {
-                MyTimeView()
+            Tab(AppTab.clients.title, systemImage: AppTab.clients.symbol, value: AppTab.clients) {
+                ClientsView()
+            }
+            Tab(AppTab.report.title, systemImage: AppTab.report.symbol, value: AppTab.report) {
+                ReportView()
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
         .overlay(alignment: .bottomTrailing) {
-            FloatingAddButton {
-                router.present(.capture(day: router.tab == .planning ? router.planningDay : nil))
+            if router.tab != .clients || router.clientPath.isEmpty {
+                FloatingAddButton {
+                    router.present(.capture(day: router.tab == .planning ? router.planningDay : nil, clientID: nil))
+                }
+                .padding(.trailing, DS.Space.xl)
+                .padding(.bottom, 84)
             }
-            .padding(.trailing, DS.Space.xl)
-            .padding(.bottom, 84)
         }
         .sheet(item: $router.sheet) { sheet in
             SheetContent(sheet: sheet)
                 .environment(store)
                 .environment(router)
+                .environment(feed)
+                .environment(lock)
         }
+        .overlay {
+            if lock.isEnabled && (lock.isLocked || (lock.hidePreview && scenePhase != .active)) {
+                LockScreenView(showsButton: lock.isLocked)
+                    .transition(.opacity)
+            }
+        }
+        .animation(DS.Motion.quick, value: lock.isLocked)
         .task {
-            // L'heure avance : la frise, « Et maintenant ? » et les retards suivent.
+            if lock.isLocked { await lock.unlock() }
+            await feed.syncIfNeeded(store: store)
+            // L'heure avance : le solde, « Maintenant » et les retards suivent.
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(30))
                 store.tick()
             }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { store.tick() }
+            switch phase {
+            case .background:
+                lock.didEnterBackground()
+            case .active:
+                store.tick()
+                lock.didBecomeActive()
+                Task {
+                    if lock.isLocked { await lock.unlock() }
+                    await feed.syncIfNeeded(store: store)
+                }
+            default:
+                break
+            }
         }
     }
 }
@@ -57,13 +87,13 @@ private struct SheetContent: View {
 
     var body: some View {
         switch sheet {
-        case .capture(let day):
-            QuickCaptureView(defaultDay: day)
-        case .newTask(let day):
-            TaskEditorView(task: nil, defaultDay: day)
+        case .capture(let day, let clientID):
+            QuickCaptureView(defaultDay: day, defaultClient: clientID)
+        case .newTask(let day, let clientID):
+            TaskEditorView(task: nil, defaultDay: day, defaultClient: clientID)
         case .editTask(let id):
             if let task = store.task(id: id) {
-                TaskEditorView(task: task, defaultDay: nil)
+                TaskEditorView(task: task, defaultDay: nil, defaultClient: nil)
             } else {
                 ContentUnavailableView("Tâche introuvable", systemImage: "questionmark")
             }
@@ -77,6 +107,16 @@ private struct SheetContent: View {
             }
         case .adjust(let day, let reorder):
             AdjustView(day: day, reorder: reorder)
+        case .newClient:
+            ClientEditorView(client: nil)
+        case .editClient(let id):
+            if let client = store.client(id: id) {
+                ClientEditorView(client: client)
+            } else {
+                ContentUnavailableView("Client introuvable", systemImage: "questionmark")
+            }
+        case .brief:
+            BriefView()
         case .evening:
             EveningReviewView()
         case .settings:

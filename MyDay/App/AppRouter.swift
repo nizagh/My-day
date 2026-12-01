@@ -3,35 +3,40 @@ import Observation
 
 /// Les onglets principaux de l'app.
 enum AppTab: String, CaseIterable, Hashable {
-    case today, planning, tasks, myTime
+    case balance, planning, tasks, clients, report
 
     var title: String {
         switch self {
-        case .today: "Aujourd'hui"
+        case .balance: "Solde"
         case .planning: "Planning"
         case .tasks: "Tâches"
-        case .myTime: "Mon temps"
+        case .clients: "Clients"
+        case .report: "Relevé"
         }
     }
 
     var symbol: String {
         switch self {
-        case .today: "house"
+        case .balance: "hourglass"
         case .planning: "calendar"
         case .tasks: "checklist"
-        case .myTime: "chart.bar"
+        case .clients: "scope"
+        case .report: "doc.text"
         }
     }
 }
 
 /// Feuilles (sheets) ouvertes par-dessus les écrans.
 enum AppSheet: Identifiable, Equatable {
-    case capture(day: Date?)
-    case newTask(day: Date?)
+    case capture(day: Date?, clientID: UUID?)
+    case newTask(day: Date?, clientID: UUID?)
     case editTask(UUID)
     case newEvent(day: Date)
     case editEvent(UUID)
     case adjust(day: Date, reorder: Bool)
+    case newClient
+    case editClient(UUID)
+    case brief
     case evening
     case settings
 
@@ -43,19 +48,24 @@ enum AppSheet: Identifiable, Equatable {
         case .newEvent: "newEvent"
         case .editEvent(let id): "event-\(id)"
         case .adjust(let day, let reorder): "adjust-\(day.timeIntervalSince1970)-\(reorder)"
+        case .newClient: "newClient"
+        case .editClient(let id): "client-\(id)"
+        case .brief: "brief"
         case .evening: "evening"
         case .settings: "settings"
         }
     }
 }
 
-/// Navigation de l'app : onglet choisi, feuille ouverte, jour affiché dans Planning.
+/// Navigation de l'app : onglet choisi, feuille ouverte, jour affiché dans Planning, client ouvert.
 @MainActor
 @Observable
 final class AppRouter {
-    var tab: AppTab = .today
+    var tab: AppTab = .balance
     var sheet: AppSheet?
     var planningDay: Date = Calendar.current.startOfDay(for: .now)
+    /// Fiches client ouvertes dans l'onglet Clients.
+    var clientPath: [UUID] = []
 
     /// Ouvre une autre feuille après la fermeture de celle en cours.
     func present(_ next: AppSheet) {
@@ -73,5 +83,11 @@ final class AppRouter {
     func showPlanning(_ day: Date) {
         planningDay = day
         tab = .planning
+    }
+
+    func showClient(_ id: UUID) {
+        sheet = nil
+        tab = .clients
+        clientPath = [id]
     }
 }

@@ -4,6 +4,7 @@ import SwiftUI
 struct TaskEditorView: View {
     let task: PlanTask?
     let defaultDay: Date?
+    var defaultClient: UUID?
 
     @Environment(PlannerStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -22,6 +23,8 @@ struct TaskEditorView: View {
     @State private var hasDeadline = false
     @State private var deadline = Date()
     @State private var dependsOn: UUID?
+    @State private var clientID: UUID?
+    @State private var isFocus = false
     @State private var confirmDelete = false
     @State private var loaded = false
 
@@ -39,6 +42,14 @@ struct TaskEditorView: View {
                     Picker("Priorité", selection: $priority) {
                         ForEach(TaskPriority.allCases, id: \.self) { Text($0.label).tag($0) }
                     }
+                    Picker("Client", selection: $clientID) {
+                        Text("Aucun").tag(UUID?.none)
+                        ForEach(store.clients) { client in
+                            Text(client.name).tag(UUID?.some(client.id))
+                        }
+                    }
+                    Toggle("Priorité du jour", isOn: $isFocus)
+                        .disabled(!isFocus && store.focusTasks(on: store.today).filter { $0.id != task?.id }.count >= 3)
                     Picker("Catégorie", selection: $category) {
                         ForEach(TaskCategory.allCases) { Label($0.label, systemImage: $0.symbol).tag($0) }
                     }
@@ -125,6 +136,7 @@ struct TaskEditorView: View {
         loaded = true
         let cal = store.calendar
         guard let task else {
+            clientID = defaultClient
             day = defaultDay ?? store.today
             fixedTime = cal.date(bySettingHour: 9, minute: 0, second: 0, of: day) ?? day
             deadline = day
@@ -144,6 +156,8 @@ struct TaskEditorView: View {
         hasDeadline = task.deadline != nil
         deadline = task.deadline ?? day
         dependsOn = task.dependsOnIDs.first
+        clientID = task.clientID
+        isFocus = store.isFocus(task)
     }
 
     private func save() {
@@ -166,6 +180,7 @@ struct TaskEditorView: View {
         target.deadline = hasDeadline
             ? cal.date(bySettingHour: 23, minute: 59, second: 0, of: deadline) : nil
         target.dependsOnIDs = dependsOn.map { [$0] } ?? []
+        target.clientID = clientID
 
         if target.isFixed, let day = target.day {
             let time = cal.dateComponents([.hour, .minute], from: fixedTime)
@@ -174,12 +189,15 @@ struct TaskEditorView: View {
             target.plannedStart = nil
         }
 
+        let wasFocus = store.isFocus(target)
         if task == nil {
             store.add(target)
         } else {
             let dayChanged = oldDay != target.day.map { cal.startOfDay(for: $0) }
             store.update(target, dayChanged: dayChanged || (wasFixed && !target.isFixed && oldStart != nil))
         }
+        if isFocus && !wasFocus { store.addToFocus(target) }
+        if !isFocus && wasFocus { store.removeFromFocus(target) }
         dismiss()
     }
 }

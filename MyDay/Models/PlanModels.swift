@@ -27,6 +27,13 @@ final class PlanTask {
     /// Tâche abandonnée lors du bilan du soir : elle disparaît des listes sans être effacée.
     var isDropped: Bool = false
     var createdAt: Date = Date()
+    /// Client rattaché (portefeuille clients).
+    var clientID: UUID?
+    /// Rang dans les 3 priorités du jour (1 à 3), valable pour le jour `focusDay`.
+    var focusRank: Int?
+    var focusDay: Date?
+    /// Temps réellement passé (de « Commencer » à « Terminé »), en minutes.
+    var actualMinutes: Int?
 
     init(title: String, durationMinutes: Int = 30, day: Date? = nil) {
         self.title = title
@@ -58,7 +65,14 @@ final class PlanTask {
     var engine: EngineTask {
         EngineTask(id: id, title: title, duration: max(5, durationMinutes), priority: priority, deadline: deadline,
                    isFixed: isFixed, plannedStart: plannedStart, window: window, dependsOn: dependsOnIDs,
-                   isDone: isDone, startedAt: startedAt, createdAt: createdAt)
+                   isDone: isDone, startedAt: startedAt, createdAt: createdAt, focusRank: focusRankToday)
+    }
+
+    /// Rang de priorité, seulement s'il concerne le jour prévu de la tâche.
+    var focusRankToday: Int? {
+        guard let rank = focusRank, let focusDay, let day,
+              Calendar.current.isDate(focusDay, inSameDayAs: day) else { return nil }
+        return rank
     }
 }
 
@@ -74,6 +88,13 @@ final class PlanEvent {
     var categoryRaw: String = "meeting"
     var notes: String = ""
     var createdAt: Date = Date()
+    var clientID: UUID?
+    /// « ics » pour un rendez-vous importé d'Outlook (lecture seule, remplacé à chaque actualisation).
+    var source: String = "local"
+    /// Identifiant de l'occurrence dans le calendrier d'origine.
+    var externalID: String = ""
+    /// Prolongation notée sur l'iPhone (« il dure plus longtemps »), en minutes.
+    var extendedMinutes: Int = 0
 
     init(title: String, start: Date, end: Date) {
         self.title = title
@@ -86,7 +107,37 @@ final class PlanEvent {
         set { categoryRaw = newValue.rawValue }
     }
 
+    var isImported: Bool { source == "ics" }
+
     var engine: EngineEvent {
         EngineEvent(id: id, title: title, start: start, end: max(start, end), travelBefore: max(0, travelMinutes))
+    }
+}
+
+/// Un client du portefeuille.
+@Model
+final class PlanClient {
+    var id: UUID = UUID()
+    var name: String = ""
+    var notes: String = ""
+    /// Index dans la palette des couleurs clients.
+    var colorIndex: Int = 0
+    /// Relancer après ce nombre de jours sans contact.
+    var followUpDays: Int = 10
+    var lastContact: Date?
+    var isFavorite: Bool = false
+    var isArchived: Bool = false
+    var createdAt: Date = Date()
+
+    init(name: String, colorIndex: Int = 0) {
+        self.name = name
+        self.colorIndex = colorIndex
+    }
+
+    /// Initiales pour la pastille (« Dupont SA » → « DS »).
+    var initials: String {
+        let words = name.split { $0 == " " || $0 == "-" || $0 == "&" }.filter { !$0.isEmpty }
+        let letters = words.prefix(2).compactMap(\.first).map { String($0).uppercased() }
+        return letters.isEmpty ? "?" : letters.joined()
     }
 }

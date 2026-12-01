@@ -46,6 +46,22 @@ struct AdjustView: View {
                                 }
                             }
                             .dsCard(padding: 0)
+
+                            let refusedMinutes = changes.filter { change in
+                                if case .postponed = change.kind { return refused.contains(change.taskID) }
+                                return false
+                            }.reduce(0) { $0 + $1.duration }
+                            let after = proposal.schedule.freeMinutes - refusedMinutes
+                            HStack(alignment: .firstTextBaseline) {
+                                Text("Solde après").font(.dsCallout).foregroundStyle(DS.Palette.textSecondary)
+                                Spacer()
+                                Text(Fmt.balance(after))
+                                    .font(.system(.title, weight: .light).monospacedDigit())
+                                    .foregroundStyle(after < 0 ? DS.Palette.negative : DS.Palette.positive)
+                                    .contentTransition(.numericText())
+                            }
+                            .padding(.top, DS.Space.xs)
+                            .animation(DS.Motion.spring, value: after)
                         }
                     } else {
                         ProgressView().frame(maxWidth: .infinity)
@@ -113,7 +129,7 @@ struct AdjustView: View {
                 }
                 dismiss()
             }
-            .buttonStyle(GoldButtonStyle())
+            .buttonStyle(PrimaryButtonStyle())
             .disabled(proposal?.significantChanges.isEmpty ?? true)
         }
         .padding(.horizontal, DS.Space.xl)
@@ -143,6 +159,11 @@ private struct ChangeRow: View {
                         .strikethrough(isRefused, color: DS.Palette.textTertiary)
                 }
                 Spacer()
+                if isPostponed && !isRefused {
+                    Text(Fmt.signed(change.duration))
+                        .font(.system(.subheadline).monospacedDigit())
+                        .foregroundStyle(DS.Palette.positive)
+                }
                 Text(isRefused ? "refusé" : kindLabel)
                     .font(.system(.caption, weight: .semibold))
                     .foregroundStyle(isPostponed && !isRefused ? DS.Palette.accentText : DS.Palette.textSecondary)
@@ -161,7 +182,7 @@ private struct ChangeRow: View {
             }
         }
         .padding(DS.Space.l)
-        .background(isPostponed && !isRefused ? DS.Palette.gold.opacity(0.06) : .clear)
+        .background(isPostponed && !isRefused ? DS.Palette.positive.opacity(0.05) : .clear)
     }
 
     private var isPostponed: Bool {

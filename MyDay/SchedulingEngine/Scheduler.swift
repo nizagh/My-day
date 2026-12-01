@@ -152,8 +152,11 @@ enum Scheduler {
                            plannedStarts: placed.mapValues(\.start))
     }
 
-    /// Ordre d'urgence : échéance la plus proche, puis priorité, puis heure prévue, puis ancienneté.
+    /// Ordre d'urgence : priorités du jour (1, 2, 3), puis échéance la plus proche, puis priorité,
+    /// puis heure prévue, puis ancienneté.
     static func isMoreUrgent(_ a: EngineTask, _ b: EngineTask) -> Bool {
+        let fa = a.focusRank ?? Int.max, fb = b.focusRank ?? Int.max
+        if fa != fb { return fa < fb }
         let da = a.deadline ?? .distantFuture, db = b.deadline ?? .distantFuture
         if da != db { return da < db }
         if a.priority != b.priority { return a.priority > b.priority }

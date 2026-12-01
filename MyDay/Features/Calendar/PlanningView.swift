@@ -92,7 +92,7 @@ struct PlanningView: View {
                 .padding(.bottom, 140)
             }
             .scrollIndicators(.hidden)
-            .background(ScreenBackground(glow: DS.Palette.slate, secondGlow: DS.Palette.sage))
+            .background(ScreenBackground())
             .toolbar(.hidden, for: .navigationBar)
         }
         .task(id: day) { store.placeNewTasks(on: day) }

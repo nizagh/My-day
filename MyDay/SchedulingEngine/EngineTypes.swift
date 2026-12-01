@@ -87,6 +87,8 @@ struct EngineTask: Sendable, Identifiable, Equatable {
     var isDone: Bool = false
     var startedAt: Date?
     var createdAt: Date = .distantPast
+    /// Rang dans les « 3 priorités du jour » (1, 2 ou 3), sinon `nil`. Passe avant tout le reste.
+    var focusRank: Int?
 }
 
 /// Un rendez-vous, toujours fixe.

@@ -72,7 +72,9 @@ struct RuleRecommender: Recommender {
                     reason += " avant « \(event.title) » (\(Fmt.time(event.start)))"
                 }
                 reason += "."
-                if let deadline = best.deadline {
+                if let rank = best.focusRank {
+                    reason += " C'est ta priorité n° \(rank) du jour."
+                } else if let deadline = best.deadline {
                     reason += " Son échéance est \(Fmt.relativeDay(deadline, now: now, calendar: request.calendar))."
                 } else if best.priority >= .high {
                     reason += " C'est ta tâche la plus prioritaire."

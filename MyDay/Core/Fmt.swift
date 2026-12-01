@@ -50,6 +50,16 @@ enum Fmt {
         return r == 0 ? "\(h) h" : "\(h) h \(String(format: "%02d", r))"
     }
 
+    /// « − 45 min », « + 30 min » (montant d'un relevé de temps).
+    static func signed(_ minutes: Int) -> String {
+        minutes < 0 ? "− \(duration(-minutes))" : "+ \(duration(minutes))"
+    }
+
+    /// Solde : « 2 h 40 », ou « − 45 min » quand on est à découvert.
+    static func balance(_ minutes: Int) -> String {
+        minutes < 0 ? "− \(duration(-minutes))" : duration(minutes)
+    }
+
     /// Met une majuscule à la première lettre.
     static func capitalized(_ text: String) -> String {
         guard let first = text.first else { return text }

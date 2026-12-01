@@ -111,7 +111,7 @@ Maquettes validées : artifact « MyDay · maquettes », page « Version 2 (somb
 | 1. Fondations | Dépôt, projet XcodeGen + Xcode Cloud, architecture, maquettes, design system, navigation | fait |
 | 2. MVP | Modèles SwiftData, Aujourd'hui, tâches, frise, moteur de base + tests | fait (compilé, tests OK, build 6 sur TestFlight) |
 | 3. Adaptation | Propositions expliquées, validation, réorganisation, saisie rapide en français | fait |
-| 4. iOS natif | Notifications, calendrier Apple, widgets, Siri / Raccourcis, Face ID, partage, photo jointe, dictée dédiée | à faire |
+| 4. iOS natif | Face ID et calendrier Outlook (ICS) faits ; notifications, widgets, Siri / Raccourcis, partage, photo jointe à faire | en cours |
 | 5. Qualité | Tests UI, accessibilité, performances, cas limites, finitions, mode clair à valider | à faire |
 
 ## 7. Ce qui est en place (30 nov. 2026)
@@ -132,3 +132,24 @@ Maquettes validées : artifact « MyDay · maquettes », page « Version 2 (somb
 
 Règle d'adaptation : une nouvelle tâche est placée sans demander (rien n'est déplacé) ; tout déplacement ou report
 d'une tâche déjà prévue passe par la feuille « Journée ajustée », où l'utilisateur accepte ou refuse.
+
+## 8. Version « solde et clients » (1er déc. 2026, maquettes A+C validées)
+
+- **Positionnement** : le planning des pros qui gèrent des clients (consultants, indépendants, commerciaux).
+- **Thème unique** (`DesignSystem/Theme.swift`) : fond noir (ivoire en clair), police système, gros chiffres fins,
+  une couleur par client (`DS.Palette.clients`), menthe = positif (temps libre), corail = négatif (découvert, retard).
+  Plus de doré ni de serif.
+- **Onglets** : Solde · Planning · Tâches · Clients · Relevé.
+- **Solde** (`Features/Today/BalanceView.swift`) : « Il te reste 2 h 40, dont 1 h 15 promises à Leroy », barre du
+  jour par client, 3 priorités du jour, « Maintenant », relevé du jour. Calcul : `SchedulingEngine/Budget.swift`
+  (`BudgetCalculator` : passé + réservé + libre = journée ; solde = libre − tâches sans place).
+- **Clients** : modèle `PlanClient` ; radar (`ClientAttention.score`, centre = urgent) ; fiche ; relance après N jours.
+  Les rendez-vous Outlook sont rattachés au client dont le nom est dans le titre.
+- **Relevé** : semaine par client (prévu / passé, dépassements expliqués, « Copier pour facturer »), et la journée
+  heure par heure. Temps passé = Commencer → Terminé (`PlanTask.actualMinutes`) ; prolongations de rendez-vous
+  (`PlanEvent.extendedMinutes`).
+- **Le point du jour** (`BriefView`) : la « une » du matin / du soir, dans le thème de l'app.
+- **Outlook** (`Integrations/ICSParser.swift`, `CalendarFeed.swift`) : lien ICS publié, lu sur l'iPhone (séries,
+  exceptions, modifications, annulations, fuseaux Windows) ; rendez-vous en lecture seule (`source = "ics"`).
+- **Face ID** (`Core/AppLock.swift`) : Face ID puis code, ou Face ID seul ; délai de reverrouillage ; masquage dans
+  le sélecteur d'apps.
