@@ -16,6 +16,10 @@ final class PlannerStore {
     private(set) var tasks: [PlanTask] = []
     private(set) var events: [PlanEvent] = []
     private(set) var clients: [PlanClient] = []
+    /// La base de données n'a pas pu s'ouvrir : l'app fonctionne, mais rien n'est conservé.
+    var isStorageTemporary = false
+    /// Le dernier enregistrement a échoué (affiché à l'utilisateur).
+    var saveFailed = false
     /// Augmente à chaque modification des données (sert à rafraîchir les widgets).
     private(set) var revision = 0
     /// Heure courante, avancée chaque minute par l'app.
@@ -124,7 +128,12 @@ final class PlannerStore {
     // MARK: - Écriture
 
     private func commit() {
-        do { try context.save() } catch { print("MyDay : enregistrement impossible — \(error)") }
+        do {
+            try context.save()
+        } catch {
+            Log.data.error("Enregistrement impossible : \(String(describing: error), privacy: .private)")
+            saveFailed = true
+        }
         reload()
     }
 
@@ -471,6 +480,13 @@ final class PlannerStore {
             copy.plannedStart = calendar.date(bySettingHour: time.hour ?? 9, minute: time.minute ?? 0, second: 0, of: next)
         }
         context.insert(copy)
+    }
+
+    /// Efface les réglages locaux liés aux données (prénom, journée type, prolongations Outlook).
+    func eraseLocalSettings() {
+        for key in [Keys.preferences, Keys.firstName, Keys.importedExtensions] {
+            defaults.removeObject(forKey: key)
+        }
     }
 
     private func savePreferences() {

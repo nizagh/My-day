@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Réglages : prénom, journée type, travail, calendrier Outlook (lien ICS), verrouillage.
 struct SettingsView: View {
@@ -10,6 +11,10 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var linkDraft = ""
     @State private var confirmRemove = false
+    @State private var exportDocument: JSONExportDocument?
+    @State private var showExporter = false
+    @State private var exportError = false
+    @State private var confirmErase = false
 
     var body: some View {
         @Bindable var store = store
@@ -77,10 +82,32 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Button {
+                        do {
+                            exportDocument = JSONExportDocument(data: try store.makeExport().encoded())
+                            showExporter = true
+                        } catch {
+                            exportError = true
+                        }
+                    } label: {
+                        Label("Exporter mes données", systemImage: "square.and.arrow.up")
+                    }
+                    Button(role: .destructive) {
+                        confirmErase = true
+                    } label: {
+                        Label("Tout effacer", systemImage: "trash")
+                    }
+                } header: {
+                    Text("Mes données")
+                } footer: {
+                    Text("L'export crée un fichier lisible (JSON) avec tes tâches, rendez-vous, clients et réglages. « Tout effacer » supprime définitivement toutes les données de MyDay sur cet iPhone, y compris le lien Outlook.")
+                }
+
+                Section {
                     LabeledContent("Données", value: "Sur cet iPhone")
                     LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–")
                 } footer: {
-                    Text("Les propositions de MyDay viennent de règles simples (priorités, échéances, temps libre), pas d'une IA. Tes clients, tes tâches et ton lien Outlook restent sur l'iPhone.")
+                    Text("MyDay n'a ni compte, ni serveur, ni publicité, ni statistiques d'usage. Tes tâches, clients et réglages restent sur cet iPhone. La seule connexion est le téléchargement de ton calendrier Outlook, en HTTPS. Les propositions viennent de règles simples (priorités, échéances, temps libre), pas d'une IA.")
                 }
             }
             .scrollContentBackground(.hidden)
@@ -96,6 +123,25 @@ struct SettingsView: View {
                         Button("OK") { dismiss() }
                     }
                 }
+            }
+            .fileExporter(isPresented: $showExporter, document: exportDocument, contentType: .json,
+                          defaultFilename: "MyDay-export-\(exportDate)") { _ in
+                exportDocument = nil
+            }
+            .alert("Export impossible", isPresented: $exportError) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Le fichier n'a pas pu être préparé. Réessaie.")
+            }
+            .confirmationDialog("Effacer toutes tes données ?", isPresented: $confirmErase, titleVisibility: .visible) {
+                Button("Tout effacer définitivement", role: .destructive) {
+                    feed.remove(store: store)
+                    store.eraseAllData()
+                    SharedStore.clearAll()
+                    linkDraft = ""
+                }
+            } message: {
+                Text("Tâches, rendez-vous, clients, priorités, prénom, journée type et lien Outlook seront supprimés de cet iPhone. C'est irréversible : exporte d'abord tes données si tu veux les garder.")
             }
             .confirmationDialog("Retirer le calendrier Outlook ?", isPresented: $confirmRemove, titleVisibility: .visible) {
                 Button("Retirer", role: .destructive) {
@@ -157,6 +203,11 @@ struct SettingsView: View {
     }
 
     // MARK: - Outils
+
+    private var exportDate: String {
+        let c = store.calendar.dateComponents([.year, .month, .day], from: store.now)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
 
     private let weekdayOrder = [2, 3, 4, 5, 6, 7, 1]
 

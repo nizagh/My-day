@@ -38,7 +38,7 @@ struct ClientsView: View {
                             .font(.dsCaption)
                             .foregroundStyle(DS.Palette.textSecondary)
 
-                        todaySection(scored)
+                        todaySection(scored, reserved: store.budget(for: store.today).reservedByGroup)
                         allSection(scored)
                     }
                 }
@@ -70,7 +70,7 @@ struct ClientsView: View {
     }
 
     @ViewBuilder
-    private func todaySection(_ items: [RadarClient]) -> some View {
+    private func todaySection(_ items: [RadarClient], reserved: [UUID?: Int]) -> some View {
         let attention = items.filter { $0.score >= 0.5 }.sorted { $0.score > $1.score }
         if !attention.isEmpty {
             VStack(alignment: .leading, spacing: DS.Space.s) {
@@ -87,7 +87,7 @@ struct ClientsView: View {
                                 Spacer()
                                 if item.score >= ClientAttention.urgentThreshold {
                                     Text("urgent").font(.system(.caption, weight: .semibold)).foregroundStyle(DS.Palette.negative)
-                                } else if let minutes = todayMinutes(item.client), minutes > 0 {
+                                } else if let minutes = reserved[item.client.id], minutes > 0 {
                                     Text(Fmt.duration(minutes)).font(.dsCaption.monospacedDigit())
                                         .foregroundStyle(DS.Palette.textSecondary)
                                 }
@@ -174,10 +174,6 @@ struct ClientsView: View {
             .padding(.horizontal, DS.Space.l)
             .dsCard(padding: 0)
         }
-    }
-
-    private func todayMinutes(_ client: PlanClient) -> Int? {
-        store.budget(for: store.today).reservedByGroup[client.id]
     }
 
     private func summary(_ item: RadarClient) -> String {

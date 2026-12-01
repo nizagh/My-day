@@ -106,13 +106,25 @@ struct RootView: View {
                 if reduceMotion { page = new } else { withAnimation(DS.Motion.spring) { page = new } }
             }
         }
+        .onChange(of: lock.isEnabled) { _, _ in
+            WidgetPublisher.publish(store: store, hideDetails: lock.isEnabled)
+        }
+        .alert("Enregistrement impossible", isPresented: Binding(
+            get: { store.isStorageTemporary || store.saveFailed },
+            set: { if !$0 { store.isStorageTemporary = false; store.saveFailed = false } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(store.isStorageTemporary
+                 ? "La base de données de MyDay n'a pas pu s'ouvrir. Tu peux utiliser l'app, mais rien ne sera conservé après sa fermeture. Redémarre l'iPhone ; si le problème continue, écris au support."
+                 : "Ta dernière modification n'a pas pu être enregistrée. Réessaie dans un instant.")
+        }
         .onChange(of: store.revision) { _, _ in
-            WidgetPublisher.publish(store: store)
+            WidgetPublisher.publish(store: store, hideDetails: lock.isEnabled)
         }
         .task {
             page = router.tab
             WidgetPublisher.applyPendingToggles(store: store)
-            WidgetPublisher.publish(store: store)
+            WidgetPublisher.publish(store: store, hideDetails: lock.isEnabled)
             if lock.isLocked { await lock.unlock() }
             await feed.syncIfNeeded(store: store)
             // L'heure avance : le solde, « Maintenant » et les retards suivent.
@@ -125,11 +137,11 @@ struct RootView: View {
             switch phase {
             case .background:
                 lock.didEnterBackground()
-                WidgetPublisher.publish(store: store)
+                WidgetPublisher.publish(store: store, hideDetails: lock.isEnabled)
             case .active:
                 store.tick()
                 WidgetPublisher.applyPendingToggles(store: store)
-                WidgetPublisher.publish(store: store)
+                WidgetPublisher.publish(store: store, hideDetails: lock.isEnabled)
                 lock.didBecomeActive()
                 Task {
                     if lock.isLocked { await lock.unlock() }

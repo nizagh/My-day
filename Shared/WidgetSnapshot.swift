@@ -45,6 +45,12 @@ enum SharedStore {
     static func clearPending() {
         defaults?.removeObject(forKey: pendingKey)
     }
+
+    /// Efface tout ce qui est partagé avec les widgets.
+    static func clearAll() {
+        defaults?.removeObject(forKey: snapshotKey)
+        defaults?.removeObject(forKey: pendingKey)
+    }
 }
 
 /// Résumé de la journée pour les widgets.
@@ -90,6 +96,8 @@ struct WidgetSnapshot: Codable, Equatable, Sendable {
     var unplacedMinutes: Int
     var focus: [Focus]
     var followUps: Int
+    /// Verrouillage Face ID actif dans l'app : les widgets masquent titres et noms de clients.
+    var hideDetails: Bool?
 
     // MARK: - Calculs à une heure donnée (le widget avance dans la journée sans l'app)
 
@@ -168,5 +176,13 @@ extension Color {
             return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
                            blue: CGFloat(hex & 0xFF) / 255, alpha: CGFloat(alpha))
         })
+    }
+}
+
+extension View {
+    /// Titres et noms de clients : masqués sur l'écran verrouillé (réglage iOS « données sensibles »),
+    /// et toujours masqués si le verrouillage Face ID de l'app est actif.
+    func widgetSensitive(_ hide: Bool) -> some View {
+        privacySensitive().redacted(reason: hide ? .privacy : [])
     }
 }

@@ -93,6 +93,7 @@ struct BalanceWidgetView: View {
                         .font(.system(size: 11))
                         .foregroundStyle(WidgetPalette.secondary)
                         .lineLimit(1)
+                        .widgetSensitive(snap.hideDetails ?? false)
                 }
                 Spacer(minLength: 0)
                 DayBar(snapshot: snap, date: entry.date, shares: shares)
@@ -101,6 +102,7 @@ struct BalanceWidgetView: View {
                         .font(.system(size: 11))
                         .foregroundStyle(WidgetPalette.secondary)
                         .lineLimit(1)
+                        .widgetSensitive(snap.hideDetails ?? false)
                 }
             }
         } else {
@@ -182,7 +184,7 @@ struct FocusWidgetView: View {
                     Spacer()
                 } else {
                     ForEach(snap.focus) { item in
-                        FocusRowView(item: item)
+                        FocusRowView(item: item, hide: snap.hideDetails ?? false)
                         if item.id != snap.focus.last?.id {
                             Rectangle().fill(WidgetPalette.track.opacity(0.5)).frame(height: 0.5)
                         }
@@ -198,6 +200,7 @@ struct FocusWidgetView: View {
 
 struct FocusRowView: View {
     let item: WidgetSnapshot.Focus
+    var hide = false
 
     var body: some View {
         HStack(spacing: 10) {
@@ -216,6 +219,7 @@ struct FocusRowView: View {
                     .foregroundStyle(item.isDone || item.colorIndex == nil ? WidgetPalette.tertiary : WidgetPalette.client(item.colorIndex))
                     .lineLimit(1)
             }
+            .widgetSensitive(hide)
             Spacer(minLength: 4)
             Button(intent: ToggleFocusIntent(taskID: item.id)) {
                 ZStack {
@@ -278,6 +282,7 @@ struct LockWidgetView: View {
                             .font(.system(size: 12, weight: .semibold))
                             .opacity(0.8)
                         Text(next.title).font(.system(size: 15, weight: .bold)).lineLimit(1)
+                            .widgetSensitive(snap.hideDetails ?? false)
                         if next.travelMinutes > 0, next.start > entry.date {
                             Text("Partir à \(Fmt.time(next.start.addingTimeInterval(TimeInterval(-next.travelMinutes * 60))))")
                                 .font(.system(size: 12)).opacity(0.8)

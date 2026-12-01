@@ -15,7 +15,7 @@ enum WidgetPublisher {
     }
 
     /// Met à jour le résumé ; les widgets ne sont rafraîchis que s'il a changé.
-    static func publish(store: PlannerStore) {
+    static func publish(store: PlannerStore, hideDetails: Bool) {
         let day = store.today
         let request = store.request(for: day)
         let schedule = Scheduler.plan(request)
@@ -51,7 +51,7 @@ enum WidgetPublisher {
             dayStart: schedule.dayRange.start, dayEnd: schedule.dayRange.end, blocks: blocks,
             freeSlots: schedule.freeSlots.map { WidgetSnapshot.Slot(start: $0.start, end: $0.end) },
             unplacedMinutes: schedule.unplaced.reduce(0) { $0 + $1.duration },
-            focus: focus, followUps: store.clientsToFollowUp.count)
+            focus: focus, followUps: store.clientsToFollowUp.count, hideDetails: hideDetails)
 
         if SharedStore.save(snapshot) {
             WidgetCenter.shared.reloadAllTimelines()

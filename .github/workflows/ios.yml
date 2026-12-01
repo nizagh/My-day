@@ -1,14 +1,21 @@
 name: Compiler, tester et envoyer sur TestFlight
 
-# À chaque envoi sur main (et à la demande : onglet Actions › Run workflow) :
-# 1. compile l'app et lance les tests sur un simulateur (les erreurs s'affichent dans le résumé) ;
-# 2. si la clé App Store Connect est rangée dans les secrets du dépôt (ASC_ISSUER_ID, ASC_KEY_ID, ASC_KEY_P8),
-#    signe l'app et l'envoie sur TestFlight. Aucun Mac nécessaire.
+# À chaque envoi sur main : compile l'app et lance les tests sur un simulateur (rien n'est envoyé à Apple).
+# Envoi sur TestFlight UNIQUEMENT à la demande de Nizar : onglet Actions › Run workflow › cocher « testflight ».
+# Il faut alors la clé App Store Connect dans les secrets du dépôt (ASC_ISSUER_ID, ASC_KEY_ID, ASC_KEY_P8).
 on:
   push:
     branches: [main]
-    paths-ignore: ['docs/**', '**.md']
+    paths-ignore: ['docs/**', '**.md', 'AUDIT_APP_STORE/**']
   workflow_dispatch:
+    inputs:
+      testflight:
+        description: "Envoyer la version sur TestFlight"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 concurrency:
   group: ios-${{ github.ref }}
@@ -20,8 +27,9 @@ jobs:
     timeout-minutes: 60
     env:
       HAS_KEY: ${{ secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' && secrets.ASC_KEY_P8 != '' }}
+      UPLOAD: ${{ github.event_name == 'workflow_dispatch' && inputs.testflight }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
 
@@ -65,13 +73,20 @@ jobs:
           grep -E "✘|failed after" build.log | head -30 | while IFS= read -r l; do echo "::error title=Test::${l: -400}"; done
           exit $STATUS
 
-      - name: Pas de clé App Store Connect
-        if: env.HAS_KEY != 'true'
+      - name: Vérifier les manifestes de confidentialité
         run: |
-          echo "::notice title=TestFlight::Clé App Store Connect absente des secrets du dépôt : l'app est compilée et testée, mais pas envoyée."
+          APP=build/Build/Products/Debug-iphonesimulator/MyDay.app
+          for f in "$APP/PrivacyInfo.xcprivacy" "$APP/PlugIns/MyDayWidgets.appex/PrivacyInfo.xcprivacy"; do
+            if [ -f "$f" ]; then plutil -lint "$f"; else echo "::error title=Confidentialité::Manifeste absent : $f"; exit 1; fi
+          done
+
+      - name: Pas d'envoi sur TestFlight
+        if: env.UPLOAD != 'true' || env.HAS_KEY != 'true'
+        run: |
+          echo "::notice title=TestFlight::Compilé et testé, pas envoyé (envoi seulement à la demande, avec la clé App Store Connect)."
 
       - name: Signer et envoyer sur TestFlight
-        if: env.HAS_KEY == 'true'
+        if: env.UPLOAD == 'true' && env.HAS_KEY == 'true'
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -79,6 +94,8 @@ jobs:
         run: |
           set -e
           KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          trap 'rm -f "$KEY"' EXIT
+          umask 077
           printf '%s\n' "$ASC_KEY_P8" > "$KEY"
           AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY"
                 -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
