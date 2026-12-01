@@ -118,9 +118,12 @@ final class AppLock {
         context.localizedCancelTitle = "Annuler"
         let policy: LAPolicy
         switch method {
-        case .biometricsOnly:
+        case .biometricsOnly where biometryName != nil:
             policy = .deviceOwnerAuthenticationWithBiometrics
             context.localizedFallbackTitle = ""
+        case .biometricsOnly:
+            // Face ID n'est plus disponible (désactivé, retiré) : le code de l'iPhone évite de rester bloqué.
+            policy = .deviceOwnerAuthentication
         case .biometricsOrPasscode:
             policy = .deviceOwnerAuthentication
         }

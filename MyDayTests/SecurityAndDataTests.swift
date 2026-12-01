@@ -125,4 +125,17 @@ struct SecurityAndDataTests {
         #expect(store.firstName.isEmpty)
         #expect(store.makeExport().tasks.isEmpty)
     }
+
+    @MainActor
+    @Test func recurringTaskNotDuplicatedWhenRechecked() throws {
+        let store = try makeStore()
+        let task = PlanTask(title: "Point quotidien", durationMinutes: 15, day: store.today)
+        task.recurrence = .daily
+        store.add(task)
+        store.toggleDone(task)
+        store.toggleDone(task)
+        store.toggleDone(task)
+        let tomorrow = store.calendar.date(byAdding: .day, value: 1, to: store.today)!
+        #expect(store.tasks(on: tomorrow).filter { $0.title == "Point quotidien" }.count == 1)
+    }
 }

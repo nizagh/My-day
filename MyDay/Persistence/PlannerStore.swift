@@ -468,6 +468,12 @@ final class PlannerStore {
         guard let day = task.day,
               let next = task.recurrence.next(after: day, workdays: preferences.workdays, calendar: calendar)
         else { return }
+        // Déjà créée (tâche cochée, décochée puis recochée) : pas de doublon.
+        let exists = tasks.contains { other in
+            other.id != task.id && !other.isDropped && other.title == task.title
+                && other.recurrenceRaw == task.recurrenceRaw && isSameDay(other.day, next)
+        }
+        if exists { return }
         let copy = PlanTask(title: task.title, durationMinutes: task.durationMinutes, day: next)
         copy.notes = task.notes
         copy.priority = task.priority
