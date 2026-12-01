@@ -22,8 +22,8 @@ Date : 1er décembre 2026. Légende : ✅ validé avec preuve · ⚠️ à faire
 | C2 | Créer le **groupe d'apps** `group.fr.nizar.myday` et l'activer (capacité « App Groups ») sur `fr.nizar.myday` et `fr.nizar.myday.widgets` (si la signature automatique ne l'a pas fait) | developer.apple.com › Certificates, Identifiers & Profiles › Identifiers | ⛔ si l'envoi échoue encore |
 | C3 | Lancer un envoi TestFlight : GitHub › Actions › « Compiler, tester et envoyer sur TestFlight » › Run workflow › cocher **testflight** | GitHub | ⛔ (un build 1.0 est nécessaire pour soumettre) |
 | C4 | Tester la version sur ton iPhone : Face ID, lien Outlook, widgets (ajout, coche d'une priorité), export, « Tout effacer » sur des données de test | iPhone | ⛔ (non testable sans appareil) |
-| C5 | Me donner les **coordonnées de l'éditeur** (nom ou raison sociale, adresse, e-mail de contact) pour compléter la politique de confidentialité | — | ⛔ |
-| C6 | **Publier** la politique de confidentialité et une page de support à une adresse publique (par exemple GitHub Pages du dépôt : Settings › Pages › branche `main`, dossier `/docs` ; je prépare les pages dès que C5 est fait) | GitHub | ⛔ (URL obligatoire) |
+| C5 | ✅ Coordonnées de l'éditeur fournies (Nizar Zaghdoudi, e-mail de contact) et intégrées à la politique | — | Fait |
+| C6 | **Publier** les pages prêtes `docs/confidentialite.html` et `docs/support.html` : GitHub › My-day › Settings › Pages › Source « Deploy from a branch » › branche `main`, dossier `/docs` › Save. Adresses attendues : `https://nizagh.github.io/My-day/confidentialite.html` et `https://nizagh.github.io/My-day/support.html` (à vérifier dans un navigateur) | GitHub | ⛔ (URL obligatoire) |
 | C7 | Renseigner dans App Store Connect : URL de confidentialité, URL de support, étiquette « **Données non collectées** », classification d'âge (4+), catégorie Productivité | App Store Connect › app › Confidentialité / Informations | ⛔ |
 | C8 | Déclarer le **statut de commerçant** (DSA) pour la distribution dans l'UE | App Store Connect › Entreprise / Conformité | ⛔ pour l'UE |
 | C9 | Fournir les **captures d'écran** iPhone 6,9" (au moins 3) | App Store Connect | ⛔ |

@@ -12,7 +12,9 @@ MyDay est une app iPhone native (SwiftUI, iOS 26+) de planification adaptative, 
   (`check-runs/{job}/annotations`). Le projet Xcode est généré par XcodeGen depuis `project.yml`.
 - Audit App Store du 1er déc. 2026 : dossier `AUDIT_APP_STORE/` (sécurité, RGPD, code, Apple, politique de
   confidentialité, checklist). Le tenir à jour si une donnée, un réseau ou une autorisation est ajouté.
-- Dépôt **public** : ne jamais y mettre de secret ni de donnée personnelle.
+- Dépôt **public** : ne jamais y mettre de secret ni de donnée personnelle. Seule exception, voulue par Nizar :
+  son nom et son e-mail de contact dans les pages publiques `docs/confidentialite.html` et `docs/support.html`
+  (générées depuis `AUDIT_APP_STORE/05_POLITIQUE_CONFIDENTIALITE.md`).
 - Aucune dépendance externe. Le moteur de planification (`MyDay/SchedulingEngine`) n'importe ni SwiftUI ni SwiftData
   et a ses tests dans `MyDayTests`.
 - Jamais de fausse fonctionnalité, de bouton sans action ni de chiffres inventés. Ne pas parler d'IA pour des règles.

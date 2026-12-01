@@ -2,13 +2,10 @@
 
 Dernière mise à jour : 1er décembre 2026
 
-> **À compléter avant publication** : remplacer les mentions entre crochets par les informations réelles de
-> l'éditeur. Ne pas publier ce texte tant qu'elles ne sont pas renseignées.
-
 ## 1. Qui sommes-nous ?
 
-MyDay est une application iPhone éditée par **[NOM DE L'ÉDITEUR]**, **[ADRESSE]**.
-Contact pour toute question sur vos données : **[ADRESSE E-MAIL DE CONTACT]**.
+MyDay est une application iPhone éditée par **Nizar Zaghdoudi**, développeur indépendant.
+Contact pour toute question sur vos données : **nizar_zaghdoudi@outlook.fr**.
 
 ## 2. En bref
 
@@ -69,7 +66,7 @@ Comme les données sont sur votre iPhone, vous pouvez exercer vos droits directe
 - **rectification** : modifiez une tâche, un rendez-vous, un client ou un réglage ;
 - **effacement** : supprimez un élément, ou utilisez Réglages › Mes données › Tout effacer.
 
-Pour toute question, écrivez à **[ADRESSE E-MAIL DE CONTACT]**. Vous pouvez aussi introduire une réclamation auprès
+Pour toute question, écrivez à **nizar_zaghdoudi@outlook.fr**. Vous pouvez aussi introduire une réclamation auprès
 de la CNIL (www.cnil.fr).
 
 ## 8. Sécurité

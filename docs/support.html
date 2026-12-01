@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Aide et contact pour l&#x27;application MyDay.">
+<title>MyDay · Support</title>
+<style>
+:root{--bg:#F6F5F2;--card:#FFFFFF;--text:#141515;--muted:#5C5F66;--line:rgba(0,0,0,.08);--gold:#9A6224;--goldfill:#D49A45}
+@media (prefers-color-scheme:dark){:root{--bg:#0A0B0B;--card:rgba(255,255,255,.05);--text:#F1F0EC;--muted:rgba(241,240,236,.62);--line:rgba(255,255,255,.09);--gold:#E9C27A}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:0 auto;padding:40px 20px 64px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.logo{width:40px;height:40px;border-radius:10px;background:radial-gradient(circle at 30% 25%,#F7DDA0,#D49A45 55%,#8A5628);flex:none}
+.brand{font-weight:600;font-size:18px}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+h1{font-size:30px;line-height:1.2;margin:0 0 6px;letter-spacing:-.3px}
+h2{font-size:19px;margin:32px 0 8px}
+p,li{color:var(--text)}
+.muted{color:var(--muted);font-size:14px}
+ul{padding-left:20px}
+li{margin:4px 0}
+a{color:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:16px 0}
+nav{display:flex;gap:16px;margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:14px}
+code{font-size:.92em}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo" aria-hidden="true"></div><div class="brand">MyDay<small>Le planning des pros qui gèrent des clients</small></div></header>
+
+<h1>Support</h1>
+<p class="muted">Une question, un problème, une idée ? Écris-nous, nous répondons en français.</p>
+<div class="card"><strong>Contact</strong><br><a href="mailto:nizar_zaghdoudi@outlook.fr">nizar_zaghdoudi@outlook.fr</a><br><span class="muted">Indique ton modèle d'iPhone, ta version d'iOS et ce que tu faisais quand le problème est apparu.</span></div>
+<h2>Questions fréquentes</h2>
+<p><strong>Faut-il un compte ?</strong> Non. MyDay fonctionne sans compte et sans serveur : tes données restent sur ton iPhone.</p>
+<p><strong>Comment ajouter mon calendrier Outlook ?</strong> Dans Outlook sur le web : Paramètres › Calendrier › Calendriers partagés › Publier un calendrier, puis copie le lien « ICS ». Dans MyDay : tire depuis le bord gauche de l'écran pour ouvrir les réglages › Calendrier Outlook › colle le lien. Les rendez-vous Outlook sont en lecture seule.</p>
+<p><strong>Mon entreprise ne propose pas « Publier un calendrier ».</strong> Ton administrateur l'a peut-être désactivé. MyDay fonctionne aussi sans calendrier : ajoute tes rendez-vous avec le bouton +.</p>
+<p><strong>Mon lien Outlook a pu être partagé par erreur.</strong> Dans Outlook, utilise « Réinitialiser les liens » puis colle le nouveau lien dans MyDay.</p>
+<p><strong>Comment verrouiller l'app avec Face ID ?</strong> Réglages › Confidentialité › Verrouiller avec Face ID. Tu peux choisir le délai de reverrouillage et masquer l'app dans le sélecteur d'apps.</p>
+<p><strong>Comment ajouter les widgets ?</strong> Appui long sur l'écran d'accueil › Modifier › Ajouter un widget › MyDay. Trois widgets : Solde, Mes 3 priorités (à cocher) et écran verrouillé.</p>
+<p><strong>Comment récupérer ou supprimer mes données ?</strong> Réglages › Mes données › « Exporter mes données » (fichier JSON) ou « Tout effacer ». Supprimer l'app efface aussi toutes ses données.</p>
+<p><strong>D'où viennent les propositions de planning ?</strong> De règles simples et transparentes (priorités, échéances, temps libre, rendez-vous fixes). MyDay explique chaque proposition et ne déplace rien sans ton accord.</p>
+<p>Voir aussi la <a href="confidentialite.html">politique de confidentialité</a>.</p>
+
+<nav aria-label="Pages MyDay"><a href="confidentialite.html">Confidentialité</a><a href="support.html" aria-current="page">Support</a></nav>
+</main>
+</body>
+</html>
